@@ -1,0 +1,27 @@
+<header
+    class="fixed left-0 top-0 flex w-screen items-center justify-between bg-gray-900 px-2 py-5"
+>
+    <div class="ml-5 h-3 w-[300px]">
+        <h3 class="text-xl text-white">EV Database</h3>
+    </div>
+    <ul
+        class="top-menu mr-5 flex w-[300px] items-center justify-end text-white"
+    >
+        <a href="/">
+            <li>EV List</li>
+        </a>
+        {% if not isAuthorized %}
+        <a href="/login">
+            <li>Login</li>
+        </a>
+        {% endif %} {% if isAuthorized %}
+
+        <a href="#">
+            <li>Add EV</li>
+        </a>
+        <a href="#">
+            <li>Logout</li>
+        </a>
+        {% endif %}
+    </ul>
+</header>

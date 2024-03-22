@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import google.oauth2.id_token
@@ -46,6 +46,20 @@ def checkAndReturnUser(id_token):
 
     return getUser(user_token)
 
+# def addEv(name, manufacturer, year, battery_size, wltp_range, cost, power)):
+    # user = firestore_db.collection("user").document(user_token["user_id"])
+    # if not user.get().exists:
+        # Ev_data = {
+        # "Name": name,
+        # "Manufacturer": manufacturer,
+        # "Year": year,
+        # "BatterySize": battery_size,
+        # "WLTPRange": wltp_range,
+        # "cost": cost,
+        # "power": power
+    #}
+   
+
 # this page will hold all the EV cars and the search functionality start point
 @app.get("/", response_class=HTMLResponse)
 async def root(request: Request):
@@ -60,3 +74,29 @@ async def root(request: Request):
         return templates.TemplateResponse(request=request, name="index.html", context={"isAuthorized": isAuthorized, "request": request})
     except Exception as e:
         return HTMLResponse(str(e), status_code=500)
+
+@app.get("/login", response_class=HTMLResponse)
+async def login(request: Request):
+    try:
+        id_token = request.cookies.get("token")
+        user_token = validateFirebaseToken(id_token=id_token)
+        isAuthorized = user_token is not None
+
+        if isAuthorized:
+            return RedirectResponse("/")
+
+        return templates.TemplateResponse(request=request, name="login.html", context={"isAuthorized": isAuthorized, "request": request})
+    except Exception as e:
+        return HTMLResponse(str(e), status_code=500)
+
+#@app.get("/update-user", response_class=HTMLResponse)
+# async def updateForm(request: Request):
+
+    # id_token = request.cookies.get("token")
+
+    # user_token = validateFirebaseToken(id_token)
+    # if not user_token:
+    #     return RedirectResponse("/")
+
+    # user = getUser(user_token)
+
