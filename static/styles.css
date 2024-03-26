@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 .top-menu > a {
     margin-right: 10px;
 }

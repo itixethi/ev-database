@@ -1,27 +1,24 @@
 <header
-    class="fixed left-0 top-0 flex w-screen items-center justify-between bg-gray-900 px-2 py-5"
+    class="fixed-top d-flex w-100 align-items-center justify-content-between bg-dark px-2 py-3"
 >
-    <div class="ml-5 h-3 w-[300px]">
-        <h3 class="text-xl text-white">EV Database</h3>
+    <div class="ms-5">
+        <h3 class="h6 mb-0 text-white">EV Database</h3>
     </div>
-    <ul
-        class="top-menu mr-5 flex w-[300px] items-center justify-end text-white"
-    >
-        <a href="/">
-            <li>EV List</li>
-        </a>
+    <ul class="nav me-5">
+        <li class="nav-item">
+            <a class="nav-link text-white" href="/">EV List</a>
+        </li>
         {% if not isAuthorized %}
-        <a href="/login">
-            <li>Login</li>
-        </a>
+        <li class="nav-item">
+            <a class="nav-link text-white" href="/login">Login</a>
+        </li>
         {% endif %} {% if isAuthorized %}
-
-        <a href="#">
-            <li>Add EV</li>
-        </a>
-        <a href="#">
-            <li>Logout</li>
-        </a>
+        <li class="nav-item">
+            <a class="nav-link text-white" href="#">Add EV</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-white" href="#">Logout</a>
+        </li>
         {% endif %}
     </ul>
 </header>

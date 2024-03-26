@@ -1,19 +1,9 @@
-<!doctype html>
-<html>
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp"></script>
-        <link
-            href="{{ url_for('static', path='/styles.css') }}"
-            rel="stylesheet"
-        />
-    </head>
-    <body>
-        <div class="w-full">
-            {% include 'abstracts/menu.html' %}
-            <main class="mt-5">List all the evs for anyone to see</main>
-            <footer></footer>
-        </div>
-    </body>
+{% include 'abstracts/head.html' %}
+<div class="w-full">
+    {% include 'abstracts/menu.html' %}
+    <main class="mt-5">List all the evs for anyone to see</main>
+    <footer></footer>
+</div>
+</body>
+
 </html>
