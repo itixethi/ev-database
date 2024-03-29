@@ -1,3 +1,40 @@
 {% include 'abstracts/head.html' %}
-<div class="w-full">The form that adds to the EV database</div>
-{% include 'abstracts/menu.html' %}
+<div class="w-full">
+  {% include 'abstracts/menu.html' %}
+  <div class="container main-content">
+    <h3 class="mb-5">Add an Electric Vehicle</h3>
+    <form action="/add-ev" method="post" class="row g-3">
+      <div class="col-md-6">
+        <label for="name" class="form-label">Name</label>
+        <input type="text" class="form-control" id="name" name="name" required>
+      </div>
+      <div class="col-md-6">
+        <label for="manufacturer" class="form-label">Manufacturer</label>
+        <input type="text" class="form-control" id="manufacturer" name="manufacturer" required>
+      </div>
+      <div class="col-12">
+        <label for="year" class="form-label">Year</label>
+        <input type="number" class="form-control" id="year" name="year" required>
+      </div>
+      <div class="col-12">
+        <label for="battery_size" class="form-label">Battery Size (kWh)</label>
+        <input type="text" class="form-control" id="battery_size" name="battery_size" required>
+      </div>
+      <div class="col-12">
+        <label for="wltp_range" class="form-label">WLTP Range (km)</label>
+        <input type="text" class="form-control" id="wltp_range" name="wltp_range" required>
+      </div>
+      <div class="col-md-6">
+        <label for="cost" class="form-label">Cost ($)</label>
+        <input type="number" class="form-control" id="cost" name="cost" required>
+      </div>
+      <div class="col-md-6">
+        <label for="power" class="form-label">Power (kW)</label>
+        <input type="number" class="form-control" id="power" name="power" required>
+      </div>
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary">Add EV</button>
+      </div>
+    </form>
+  </div>
+</div>
