@@ -4,9 +4,28 @@
     <div class="ms-5">
         <h3 class="h6 mb-0 text-white">EV Database</h3>
     </div>
+
+    <div class="search-bar input-group">
+        <select class="form-select" aria-label="Default select example" id="search-by" onchange="toggleSearchFields(this.value)">
+            <option value="Name">Name</option>
+            <option value="Power">Power</option>
+            <option value="BatterySize">Bat. Size</option>
+            <option value="WLTPRange">Range</option>
+            <option value="Year">Year</option>
+            <option value="Cost">Cost</option>
+        </select>
+        <input type="number" class="form-control" id="min" name="min" placeholder="min" style="display: none;">
+        <input type="number" class="form-control" id="max" name="max" placeholder="max" style="display: none;">
+        <input type="text" class="form-control" id="search-box" name="search" placeholder="search ..." onkeydown="if (event.key == 'Enter') { runSearch() }">
+        <button type="button" id="search-site" class="btn btn-outline-secondary" onclick="runSearch()">Search</button>
+    </div>
+
     <ul class="nav me-5">
         <li class="nav-item">
             <a class="nav-link text-white" href="/">EV List</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-white" href="/compare-ev">Compare</a>
         </li>
         {% if not isAuthorized %}
         <li class="nav-item">
@@ -22,3 +41,37 @@
         {% endif %}
     </ul>
 </header>
+
+<script>
+    function toggleSearchFields(value) {
+        var searchBox = document.getElementById('search-box');
+        var min = document.getElementById('min');
+        var max = document.getElementById('max');
+
+        if (value === 'name') {
+            searchBox.style.display = 'block';
+            min.style.display = 'none';
+            max.style.display = 'none';
+        } else {
+            searchBox.style.display = 'none';
+            min.style.display = 'block';
+            max.style.display = 'block';
+        }
+    }
+
+    function runSearch() {
+        const search_by = document.getElementById('search-by').value;
+        const search_term = document.getElementById('search-box').value;
+        const min = document.getElementById('min').value;
+        const max = document.getElementById('max').value;
+
+        let url = `/search-ev?by=${search_by}&`;
+        if (search_by === 'Name') {
+            url += `search=${search_term}`;
+        } else {
+            url += `search=${null}&min=${min}&max=${max}`;
+        }
+
+        window.location.href = url;
+    }
+</script>

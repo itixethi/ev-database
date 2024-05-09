@@ -9,18 +9,18 @@
         <div class="col-3">
             <div class="card">
                 <div class="card-body">
-                    <a href="/ev-info/{{ev.Name}}"><h5 class="card-title">{{ ev.Name }}</h5></a>
+                    <a href="/ev-info/{{ev.id}}"><h5 class="card-title">{{ ev.Name }}</h5></a>
                     <h6 class="card-subtitle mb-2 text-body-secondary">{{ev.Manufacturer}}</h6>
                     <ul class="list-group mb-3">
                         <li class="list-group-item">Power: {{ev.Power}}</li>
                         <li class="list-group-item">Battery Capacity: {{ev.BatterySize}}</li>
                         <li class="list-group-item">Year: {{ev.Year}}</li>
                         <li class="list-group-item">Range: {{ev.WLTPRange}}</li>
-                        <li class="list-group-item">Cost: {{ev.Cost}}</li> 
+                        <li class="list-group-item">Cost: {{ev.Cost}}</li>
                     </ul>
                     <!-- <p class="card-text">{{ev}}</p> -->
-                    <a href="#" class="card-link">Update</a>
-                    <a href="#" class="card-link">Delete</a>
+                    <!-- <a href="#" class="card-link">Update</a> -->
+                    <a href="#" class="card-link delete-link" data-ev-name="{{ev.id}}">Delete</a>
                 </div>
             </div>
         </div>
@@ -29,8 +29,5 @@
         {% endif %}
     {% endfor %}
     </main>
-    <footer></footer>
 </div>
-</body>
-
-</html>
+{% include 'abstracts/footer.html' %}
