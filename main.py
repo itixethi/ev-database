@@ -1,4 +1,3 @@
-from http.client import NOT_FOUND
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -8,12 +7,13 @@ from google.auth.transport import requests
 from google.cloud import firestore
 import starlette.status as status
 from google.auth.exceptions import RefreshError
-from controllers.search import searchEvPost
 
 
 from firebase.helpers import getEvs, validateFirebaseToken
+from controllers.search import searchEvPost
 from controllers.login import login
 from controllers.ev import addEvFormView, addEvPost, compareEv, deleteEv, updateEv, viewEditEv
+from controllers.home import home
 
 # here i call the app i shall use.
 app = FastAPI()
@@ -84,18 +84,8 @@ async def handleCompareEv(request: Request):
     return await compareEv(request=request, templates=templates)
 
 @app.post("/compare-ev", response_class=RedirectResponse)
-async def compareEvPost(request: Request):
-    try:
-        id_token = request.cookies.get("token")
-        user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-        isAuthorized = user_token
-
-        if not isAuthorized:
-            return RedirectResponse("/")
-
-        return RedirectResponse("/compare-ev",)
-    except Exception as e:
-        return HTMLResponse(str(e), status_code=500)
+async def compareEvPost():
+    return RedirectResponse("/compare-ev", status_code=303)
 
 @app.get("/ev-info/{ev}", response_class=HTMLResponse)
 async def evInfo(request: Request, ev: str):
@@ -103,8 +93,4 @@ async def evInfo(request: Request, ev: str):
 
 @app.post("/submit-review/{ev}", response_class=RedirectResponse)
 async def submitReview(request: Request, ev: str):
-    try:
-         
-         return RedirectResponse("/ev-info/{ev}")  # Redirect back to EV info page
-    except Exception as e:
-        return HTMLResponse(str(e), status_code=500)
+         return RedirectResponse(f"/ev-info/{ev}", status_code=303) 
