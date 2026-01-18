@@ -23,7 +23,8 @@ def validateFirebaseToken(id_token, firebase_request_adapter):
 
 def addEvHelper(name, manufacturer, year, battery_size, wltp_range, cost, power):
     Ev = {
-        "Name": name,
+        "Name": name.strip(),
+        "name_lower": name.strip().lower(),
         "Manufacturer": manufacturer,
         "Year": year,
         "BatterySize": battery_size,
@@ -36,7 +37,7 @@ def addEvHelper(name, manufacturer, year, battery_size, wltp_range, cost, power)
         evs = firestore_db.collection("ev").where("Name", "==", name).get()
         if len(evs) > 0:
             return HTMLResponse(f"Already have an EV with name: {name}", status_code=500)
-        firestore_db.collection("ev").add(Ev)
+        firestore_db.collection("ev").document(name).set(Ev)
         return True
     except RefreshError as e:
         return HTMLResponse(str(e), status_code=503)

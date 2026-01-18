@@ -59,6 +59,12 @@ async def root(request: Request):
 async def handleLoginRoute(request: Request):
     return await login(request=request, templates=templates)
 
+@app.get("/logout", response_class=RedirectResponse)
+async def logout():
+    response = RedirectResponse(url="/", status_code=303)
+    response.delete_cookie("token")
+    return response
+
 @app.get("/add-ev", response_class=HTMLResponse)
 async def addEv(request: Request):
     return await addEvFormView(request=request, templates=templates)

@@ -20,7 +20,7 @@ async def viewEditEv(ev: str, request: Request, templates: Jinja2Templates):
         id_token = request.cookies.get("token")
         # Validating the token
         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-        isAuthorized = user_token
+        isAuthorized = user_token is not None
 
         # If the user is not authorized, redirect to login
         if not isAuthorized:
@@ -30,7 +30,12 @@ async def viewEditEv(ev: str, request: Request, templates: Jinja2Templates):
         evData = getEvById(ev)
 
         # Checking if the request is for view or edit
-        view = False if "edit" in request.query_params else True
+        wants_edit = "edit" in request.query_params
+        view = not (wants_edit and isAuthorized)
+
+        if wants_edit and not isAuthorized:
+            return RedirectResponse(f"/ev-info/{ev}", status_code=303)
+        
         # Returning the template response with the necessary context
         return templates.TemplateResponse(request=request, name="evInfo.html", context={"request": request, "isAuthorized": isAuthorized, "ev": evData, "view": view, "reviews": [] })
     except Exception as e:
@@ -44,11 +49,11 @@ async def addEvFormView(request: Request, templates: Jinja2Templates):
         id_token = request.cookies.get("token")
         # Validating the token
         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-        isAuthorized = user_token
+        isAuthorized = user_token is not None
 
         # If the user is not authorized, redirect to login
         if not isAuthorized:
-            return RedirectResponse("/login")
+            return RedirectResponse("/login", status_code=303)
 
         # Returning the template response with the necessary context
         return templates.TemplateResponse(request=request, name="addEv.html", context={"request": request, "isAuthorized": isAuthorized })
@@ -63,16 +68,24 @@ async def addEvPost(request: Request):
         id_token = request.cookies.get("token")
         # Validating the token
         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-        isAuthorized = user_token
+        isAuthorized = user_token is not None
 
         # If the user is not authorized, redirect to home
         if not isAuthorized:
-            return RedirectResponse("/")
+            return RedirectResponse("/", status_code=303)
 
         # Getting the form data from the request
         form = await request.form()
         # Adding the EV using the helper function
-        response = addEvHelper(name=form["name"].strip(), manufacturer=form["manufacturer"].strip(), year=form["year"].strip(), battery_size=form["battery_size"].strip(), wltp_range=form["wltp_range"].strip(), cost=form["cost"].strip(), power=form["power"].strip())
+        response = addEvHelper(
+            name=form["name"].strip(), 
+            manufacturer=form["manufacturer"].strip(), 
+            year=int(form["year"]), 
+            battery_size=float(form["battery_size"]), 
+            wltp_range=float(form["wltp_range"]), 
+            cost=float(form["cost"]), 
+            power=float(form["power"].strip()))
+
         # Redirecting to home after successful addition
         if response is True:
             return RedirectResponse("/", status_code=status.HTTP_302_FOUND)
@@ -89,11 +102,11 @@ async def deleteEv(request: Request):
         id_token = request.cookies.get("token")
         # Validating the token
         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-        isAuthorized = user_token
+        isAuthorized = user_token is not None
 
         # If the user is not authorized, redirect to home
         if not isAuthorized:
-            return RedirectResponse("/", status_code=status.HTTP_302_FOUND)
+            return RedirectResponse("/", status_code=303)
 
         # Getting the EV name from the form data
         form = await request.form()
@@ -123,11 +136,11 @@ async def updateEv(request: Request):
         id_token = request.cookies.get("token")
         # Validating the token
         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-        isAuthorized = user_token
+        isAuthorized = user_token is not None
 
         # If the user is not authorized, redirect to home
         if not isAuthorized:
-            return RedirectResponse("/", status_code=status.HTTP_302_FOUND)
+            return RedirectResponse("/", status_code=303)
 
         # Getting the form data from the request
         form = await request.form()
@@ -136,12 +149,13 @@ async def updateEv(request: Request):
         data = {key: value.strip() for key, value in form.items() if key != "id"}
         Ev = {
             "Name": data['name'],
+            "name_lower": data['name'].lower(),
             "Manufacturer": data['manufacturer'],
-            "Year": data['year'],
-            "BatterySize": data['battery_size'],
-            "WLTPRange": data['wltp_range'],
-            "Cost": data['cost'],
-            "Power": data['power']
+            "Year": int(data['year']),
+            "BatterySize": float(data['battery_size']),
+            "WLTPRange": float(data['wltp_range']),
+            "Cost": float(data['cost']),
+            "Power": float(data['power'])
         }
 
         # Updating the EV in Firestore
@@ -155,23 +169,23 @@ async def updateEv(request: Request):
         return HTMLResponse(str(e), status_code=500)
 
 
-async def addEvFormView(request: Request, templates: Jinja2Templates):
-    try:
-        # Getting the token from the request cookies
-        id_token = request.cookies.get("token")
-        # Validating the token
-        user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-        isAuthorized = user_token
+# async def addEvFormView(request: Request, templates: Jinja2Templates):
+#     try:
+#         # Getting the token from the request cookies
+#         id_token = request.cookies.get("token")
+#         # Validating the token
+#         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
+#         isAuthorized = user_token
 
-        # If the user is not authorized, redirect to login
-        if not isAuthorized:
-            return RedirectResponse("/login")
+#         # If the user is not authorized, redirect to login
+#         if not isAuthorized:
+#             return RedirectResponse("/login")
 
-        # Returning the template response with the necessary context
-        return templates.TemplateResponse(request=request, name="addEv.html", context={"request": request, "isAuthorized": isAuthorized })
-    except Exception as e:
-        # Handling any exceptions and returning a 500 status code
-        return HTMLResponse(str(e), status_code=500)
+#         # Returning the template response with the necessary context
+#         return templates.TemplateResponse(request=request, name="addEv.html", context={"request": request, "isAuthorized": isAuthorized })
+#     except Exception as e:
+#         # Handling any exceptions and returning a 500 status code
+#         return HTMLResponse(str(e), status_code=500)
 
 async def compareEv(request: Request, templates: Jinja2Templates):
     try:
@@ -179,7 +193,7 @@ async def compareEv(request: Request, templates: Jinja2Templates):
         id_token = request.cookies.get("token")
         # Validating the token
         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-        isAuthorized = user_token
+        isAuthorized = user_token is not None
 
         evs = firestore_db.collection('ev')
         evs = [{"id": doc.id, "Name": doc.get(field_path="Name")} for doc in evs.stream()]
@@ -198,8 +212,10 @@ async def compareEv(request: Request, templates: Jinja2Templates):
                     evCompareData = firestore_db.collection('ev').document(ev['id']).get()
                     if evCompareData.exists:
                         evCompareData_dict = evCompareData.to_dict()
-                        for key in evCompareData_dict:
-                            if key not in ['Name', 'Manufacturer']:
+
+                        numeric_fields = ["Year", "BatterySize", "WLTPRange", "Cost", "Power"]
+                        for key in numeric_fields:
+                            if key in evCompareData_dict and evCompareData_dict[key] is not None:
                                 evCompareData_dict[key] = float(evCompareData_dict[key])
                         evCompareData = {"id": ev['id'], **evCompareData_dict}
                         compare.append(evCompareData)
@@ -207,7 +223,6 @@ async def compareEv(request: Request, templates: Jinja2Templates):
             if len(compare) != 2:
                 return HTMLResponse("One or both of the selected EVs were not found.", status_code=404)
 
-        print(compare)
         return templates.TemplateResponse(request=request, name="compareEv.html", context={"request": request, "isAuthorized": isAuthorized, "evs": evs, "compare": compare})
     except Exception as e:
         # Handling any exceptions and returning a 500 status code

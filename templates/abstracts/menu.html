@@ -36,7 +36,7 @@
             <a class="nav-link text-white" href="/add-ev">Add EV</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link text-white" href="/login">Logout</a>
+            <a class="nav-link text-white" href="/logout">Logout</a>
         </li>
         {% endif %}
     </ul>
@@ -48,7 +48,7 @@
         var min = document.getElementById('min');
         var max = document.getElementById('max');
 
-        if (value === 'name') {
+        if (value === 'Name') {
             searchBox.style.display = 'block';
             min.style.display = 'none';
             max.style.display = 'none';
@@ -67,9 +67,9 @@
 
         let url = `/search-ev?by=${search_by}&`;
         if (search_by === 'Name') {
-            url += `search=${search_term}`;
+            url += `search=${encodeURIComponent(search_term)}`;
         } else {
-            url += `search=${null}&min=${min}&max=${max}`;
+            url += `min=${encodeURIComponent(min)}&max=${encodeURIComponent(max)}`;
         }
 
         window.location.href = url;
