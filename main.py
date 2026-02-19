@@ -14,6 +14,7 @@ from controllers.search import searchEvPost
 from controllers.login import login
 from controllers.ev import addEvFormView, addEvPost, compareEv, deleteEv, updateEv, viewEditEv
 from controllers.home import home
+from controllers.ev import submitEvReview
 
 # here i call the app i shall use.
 app = FastAPI()
@@ -99,4 +100,4 @@ async def evInfo(request: Request, ev: str):
 
 @app.post("/submit-review/{ev}", response_class=RedirectResponse)
 async def submitReview(request: Request, ev: str):
-         return RedirectResponse(f"/ev-info/{ev}", status_code=303) 
+         return await submitEvReview(request=request, ev=ev)

@@ -5,6 +5,7 @@ from google.auth.transport import requests
 from google.cloud import firestore
 import starlette.status as status
 from google.auth.exceptions import RefreshError
+import re
 
 firestore_db = firestore.Client()
 
@@ -21,11 +22,17 @@ def validateFirebaseToken(id_token, firebase_request_adapter):
 
     return user_token
 
+def normalize_name_compact(name: str) -> str:
+    return re.sub(r"[a-z0-9]", "", (name or "").strip().lower())
+
 def addEvHelper(name, manufacturer, year, battery_size, wltp_range, cost, power):
+    clean_name = name.strip()
+
     Ev = {
-        "Name": name.strip(),
-        "name_lower": name.strip().lower(),
-        "Manufacturer": manufacturer,
+        "Name": clean_name,
+        "name_lower": clean_name.lower(),
+        "name_compact": normalize_name_compact(clean_name),
+        "Manufacturer": manufacturer.strip(),
         "Year": year,
         "BatterySize": battery_size,
         "WLTPRange": wltp_range,
@@ -34,10 +41,10 @@ def addEvHelper(name, manufacturer, year, battery_size, wltp_range, cost, power)
     }
     try:
         # Check if a record with the same name already exists
-        evs = firestore_db.collection("ev").where("Name", "==", name).get()
+        evs = firestore_db.collection("ev").where("Name", "==", clean_name).get()
         if len(evs) > 0:
-            return HTMLResponse(f"Already have an EV with name: {name}", status_code=500)
-        firestore_db.collection("ev").document(name).set(Ev)
+            return HTMLResponse(f"Already have an EV with name: {clean_name}", status_code=500)
+        firestore_db.collection("ev").document(clean_name).set(Ev)
         return True
     except RefreshError as e:
         return HTMLResponse(str(e), status_code=503)
@@ -70,3 +77,5 @@ def getEvs(count=10, page=1):
         return HTMLResponse(str(e), status_code=503)
     return None
 
+def normalize_name_compact(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.strip().lower())

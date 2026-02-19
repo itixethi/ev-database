@@ -20,7 +20,9 @@
                     </ul>
                     <!-- <p class="card-text">{{ev}}</p> -->
                     <!-- <a href="#" class="card-link">Update</a> -->
+                     {% if isAuthorized %}
                     <a href="#" class="card-link delete-link" data-ev-name="{{ev.id}}">Delete</a>
+                    {% endif %}
                 </div>
             </div>
         </div>

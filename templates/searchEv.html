@@ -1,39 +1,54 @@
 {% include 'abstracts/head.html' %}
+
 <div class="w-full">
   {% include 'abstracts/menu.html' %}
+
   <main class="main-content container">
-    <h2 class="mb-3">Search for "{{search}}"</h2>
+
+    {% if search_display and search_display|trim != "" %}
+      <h2 class="mb-3">Showing results for: <span class="fw-semibold">{{ search_display }}</span></h2>
+    {% else %}
+      <h2 class="mb-3">Showing all EVs</h2>
+    {% endif %}
+
     {% for ev in evs %}
-    {% if loop.index0 % 4 == 0 %}
-    <div class="row g-2">
+      {% if loop.index0 % 4 == 0 %}
+        <div class="row g-2">
       {% endif %}
+
       <div class="col-3">
         <div class="card">
           <div class="card-body">
-            <a href="/ev-info/{{ev.id}}">
+            <a href="/ev-info/{{ ev.id }}">
               <h5 class="card-title">{{ ev.Name }}</h5>
             </a>
-            <h6 class="card-subtitle mb-2 text-body-secondary">{{ev.Manufacturer}}</h6>
+
+            <h6 class="card-subtitle mb-2 text-body-secondary">{{ ev.Manufacturer }}</h6>
+
             <ul class="list-group mb-3">
-              <li class="list-group-item">Power: {{ev.Power}}</li>
-              <li class="list-group-item">Battery Capacity: {{ev.BatterySize}}</li>
-              <li class="list-group-item">Year: {{ev.Year}}</li>
-              <li class="list-group-item">Range: {{ev.WLTPRange}}</li>
-              <li class="list-group-item">Cost: {{ev.Cost}}</li>
+              <li class="list-group-item">Power: {{ ev.Power }}</li>
+              <li class="list-group-item">Battery Capacity: {{ ev.BatterySize }}</li>
+              <li class="list-group-item">Year: {{ ev.Year }}</li>
+              <li class="list-group-item">Range: {{ ev.WLTPRange }}</li>
+              <li class="list-group-item">Cost: {{ ev.Cost }}</li>
             </ul>
-            <!-- <p class="card-text">{{ev}}</p> -->
-            <!-- <a href="#" class="card-link">Update</a> -->
-            <a href="#" class="card-link delete-link" data-ev-name="{{ev.id}}">Delete</a>
+
+            {% if isAuthorized %}
+              <a href="#" class="card-link delete-link" data-ev-name="{{ ev.id }}">Delete</a>
+            {% endif %}
           </div>
         </div>
       </div>
+
       {% if loop.index0 % 4 == 3 or loop.last %}
-    </div>
-    {% endif %}
+        </div>
+      {% endif %}
     {% endfor %}
+
   </main>
+
   <footer></footer>
 </div>
-</body>
 
+</body>
 </html>
