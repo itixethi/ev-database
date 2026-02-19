@@ -1,5 +1,7 @@
 env
-osabohien-griffith-facaab860c19.json
+osabohien-griffith-*.json
+*service-account*.json
+*serviceaccount*.json
 __pycache__/
 *.pyc
 
