@@ -22,10 +22,6 @@ async def viewEditEv(ev: str, request: Request, templates: Jinja2Templates):
         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
         isAuthorized = user_token is not None
 
-        # If the user is not authorized, redirect to login
-        if not isAuthorized:
-            return RedirectResponse("/login")
-
         # Getting the EV data by name
         evData = getEvById(ev)
 
@@ -175,25 +171,6 @@ async def updateEv(request: Request):
         # Handling any exceptions and returning a 500 status code
         return HTMLResponse(str(e), status_code=500)
 
-
-# async def addEvFormView(request: Request, templates: Jinja2Templates):
-#     try:
-#         # Getting the token from the request cookies
-#         id_token = request.cookies.get("token")
-#         # Validating the token
-#         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
-#         isAuthorized = user_token
-
-#         # If the user is not authorized, redirect to login
-#         if not isAuthorized:
-#             return RedirectResponse("/login")
-
-#         # Returning the template response with the necessary context
-#         return templates.TemplateResponse(request=request, name="addEv.html", context={"request": request, "isAuthorized": isAuthorized })
-#     except Exception as e:
-#         # Handling any exceptions and returning a 500 status code
-#         return HTMLResponse(str(e), status_code=500)
-
 async def compareEv(request: Request, templates: Jinja2Templates):
     try:
         # Getting the token from the request cookies
@@ -202,8 +179,8 @@ async def compareEv(request: Request, templates: Jinja2Templates):
         user_token = validateFirebaseToken(id_token=id_token, firebase_request_adapter=firebase_request_adapter)
         isAuthorized = user_token is not None
 
-        evs = firestore_db.collection('ev')
-        evs = [{"id": doc.id, "Name": doc.get(field_path="Name")} for doc in evs.stream()]
+        ev_ref = firestore_db.collection('ev')
+        evs = [{"id": doc.id, "Name": doc.get(field_path="Name")} for doc in ev_ref.stream()]
 
         # Get the select_one and select_two from the request query parameters
         select_one = request.query_params.get("select_one")
@@ -214,23 +191,52 @@ async def compareEv(request: Request, templates: Jinja2Templates):
 
         # If select_one and select_two are provided, find the corresponding EVs
         if select_one and select_two:
-            for ev in evs:
-                if ev['id'] == select_one or ev['id'] == select_two:
-                    evCompareData = firestore_db.collection('ev').document(ev['id']).get()
-                    if evCompareData.exists:
-                        evCompareData_dict = evCompareData.to_dict()
+            ids = {select_one, select_two}
+            print("COMPARE IDS:", ids)
 
-                        numeric_fields = ["Year", "BatterySize", "WLTPRange", "Cost", "Power"]
-                        for key in numeric_fields:
-                            if key in evCompareData_dict and evCompareData_dict[key] is not None:
-                                evCompareData_dict[key] = float(evCompareData_dict[key])
-                        evCompareData = {"id": ev['id'], **evCompareData_dict}
-                        compare.append(evCompareData)
+            for ev_id in ids:
+                print("COMPARE EV ID:", ev_id)
+
+                ev_doc = firestore_db.collection('ev').document(ev_id).get()
+                if not ev_doc.exists:
+                    return HTMLResponse(f"EV not found: {ev_id}", status_code=404)
+                
+                ev_data = ev_doc.to_dict() or {}
+
+                numeric_fields = ["Year", "BatterySize", "WLTPRange", "Cost", "Power"]
+                for key in numeric_fields:
+                    if key in ev_data and ev_data[key] is not None:
+                        try:
+                            ev_data[key] = float(ev_data[key])
+                        except (ValueError, TypeError):
+                            pass
+
+                reviews_ref = (firestore_db.collection("ev").document(ev_id).collection("reviews"))
+
+                ratings = []
+                for rdoc in reviews_ref.stream():
+                    r = rdoc.to_dict() or {}
+                    val = r.get("rating")
+                    try:
+                        ratings.append(float(val))
+                    except (ValueError, TypeError):
+                        pass
+
+                review_count = len(ratings)
+                avg_rating = round(sum(ratings) / review_count, 2) if review_count > 0 else None
+
+                ev_data["review_count"] = review_count
+                ev_data["avg_rating"] = avg_rating 
+
+                compare.append({"id": ev_id, **ev_data})
+
             # If one of the EVs is not found, return an error
             if len(compare) != 2:
                 return HTMLResponse("One or both of the selected EVs were not found.", status_code=404)
+            
+            print("COMPARE EV ID:", ev_id)
 
-        return templates.TemplateResponse(request=request, name="compareEv.html", context={"request": request, "isAuthorized": isAuthorized, "evs": evs, "compare": compare})
+        return templates.TemplateResponse(request=request, name="compareEv.html", context={"request": request, "isAuthorized": isAuthorized, "evs": evs, "compare": compare, "select_one": select_one, "select_two": select_two})
     except Exception as e:
         # Handling any exceptions and returning a 500 status code
         return HTMLResponse(str(e), status_code=500) 
@@ -277,7 +283,8 @@ async def submitEvReview(request: Request, ev: str):
 
         firestore_db.collection("ev").document(ev).collection("reviews").add(review_doc)
 
+        print("REVIEW SAVED UNDER EV:", ev)
+
         return RedirectResponse(f"/ev-info/{ev}", status_code=303)
-    
     except Exception as e:
         return HTMLResponse(str(e), status_code=500)

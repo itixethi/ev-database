@@ -1,76 +1,151 @@
 {% include 'abstracts/head.html' %}
 <div class="w-full">
   {% include 'abstracts/menu.html' %}
+
   <main class="main-content container">
     <form action="/compare-ev" method="get">
       <div class="d-flex justify-content-around align-items-center">
         <div class="form-floating">
           <select class="form-select" id="firstEvSelect" name="select_one" aria-label="Select Ev">
-            <option selected>Select an EV to compare</option>
+            <option value="" {% if not select_one %}selected{% endif %}>Select an EV to compare</option>
             {% for ev in evs %}
-              <option value="{{ev.id}}">{{ev.Name}}</option>
+              <option value="{{ ev.id }}" {% if select_one == ev.id %}selected{% endif %}>{{ ev.Name }}</option>
             {% endfor %}
           </select>
-          <label for="firstEvSelect">First Ev to compare</label>
+          <label for="firstEvSelect">First EV to compare</label>
         </div>
 
         <div>vs</div>
 
         <div class="form-floating">
           <select class="form-select" id="secondEvSelect" name="select_two" aria-label="Select Ev">
-            <option selected>Select an EV to compare</option>
-            {% for ev in evs %} 
-              <option value="{{ev.id}}">{{ev.Name}}</option>
+            <option value="" {% if not select_two %}selected{% endif %}>Select an EV to compare</option>
+            {% for ev in evs %}
+              <option value="{{ ev.id }}" {% if select_two == ev.id %}selected{% endif %}>{{ ev.Name }}</option>
             {% endfor %}
           </select>
-          <label for="secondEvSelect">Second Ev to compare</label>
+          <label for="secondEvSelect">Second EV to compare</label>
         </div>
       </div>
-      <div class="text-center">
+
+      <div class="text-center mt-3">
         <button type="submit" class="btn btn-success" id="compareButton">Run Comparison</button>
       </div>
     </form>
+
     {% if compare is defined and compare %}
-    <div id="compare-things" class="d-flex justify-content-around">
+    <div id="compare-things" class="d-flex justify-content-around mt-4">
+
+      <!-- Left EV -->
       <div class="compare-col">
         <div class="card">
           <div class="card-body">
-            <a href="/ev-info/{{compare.0.id}}">
+            <a href="/ev-info/{{ compare.0.id }}">
               <h5 class="card-title">{{ compare.0.Name }}</h5>
             </a>
-            <h6 class="card-subtitle mb-2 text-body-secondary">{{compare.0.Manufacturer}}</h6>
+            <h6 class="card-subtitle mb-2 text-body-secondary">{{ compare.0.Manufacturer }}</h6>
+
             <ul class="list-group mb-3">
-              <li class="list-group-item {% if compare.0.Power > compare.1.Power %}text-success{% else %}text-danger{% endif %}">Power: {{compare.0.Power}}</li>
-              <li class="list-group-item {% if compare.0.BatterySize > compare.1.BatterySize %}text-success{% else %}text-danger{% endif %}">Battery Capacity: {{compare.0.BatterySize}}</li>
-              <li class="list-group-item {% if compare.0.Year > compare.1.Year %}text-success{% else %}text-danger{% endif %}">Year: {{compare.0.Year}}</li>
-              <li class="list-group-item {% if compare.0.WLTPRange > compare.1.WLTPRange %}text-success{% else %}text-danger{% endif %}">Range: {{compare.0.WLTPRange}}</li>
-              <li class="list-group-item {% if compare.0.Cost < compare.1.Cost %}text-success{% else %}text-danger{% endif %}">Cost: {{compare.0.Cost}}</li>
+
+              <!-- AVG RATING (colored highest/lowest) -->
+              <li class="list-group-item
+                {% if compare.0.avg_rating is not none and compare.1.avg_rating is not none %}
+                  {% if compare.0.avg_rating > compare.1.avg_rating %}
+                    text-success fw-semibold
+                  {% elif compare.0.avg_rating < compare.1.avg_rating %}
+                    text-danger fw-semibold
+                  {% endif %}
+                {% endif %}
+              ">
+                Average Rating:
+                {% if compare.0.avg_rating is not none %}
+                  {{ compare.0.avg_rating }}/10 ({{ compare.0.review_count }} reviews)
+                {% else %}
+                  No reviews yet
+                {% endif %}
+              </li>
+
+              <li class="list-group-item {% if compare.0.Power > compare.1.Power %}text-success{% else %}text-danger{% endif %}">
+                Power: {{ compare.0.Power }}
+              </li>
+              <li class="list-group-item {% if compare.0.BatterySize > compare.1.BatterySize %}text-success{% else %}text-danger{% endif %}">
+                Battery Capacity: {{ compare.0.BatterySize }}
+              </li>
+              <li class="list-group-item {% if compare.0.Year > compare.1.Year %}text-success{% else %}text-danger{% endif %}">
+                Year: {{ compare.0.Year }}
+              </li>
+              <li class="list-group-item {% if compare.0.WLTPRange > compare.1.WLTPRange %}text-success{% else %}text-danger{% endif %}">
+                Range: {{ compare.0.WLTPRange }}
+              </li>
+              <li class="list-group-item {% if compare.0.Cost < compare.1.Cost %}text-success{% else %}text-danger{% endif %}">
+                Cost: {{ compare.0.Cost }}
+              </li>
             </ul>
-            <a href="#" class="card-link delete-link" data-ev-name="{{compare.0.id}}">Delete</a>
+
+            {% if isAuthorized %}
+              <a href="#" class="card-link delete-link" data-ev-name="{{ compare.0.id }}">Delete</a>
+            {% endif %}
           </div>
         </div>
       </div>
 
+      <!-- Right EV -->
       <div class="compare-col">
         <div class="card">
           <div class="card-body">
-            <a href="/ev-info/{{compare.1.id}}">
+            <a href="/ev-info/{{ compare.1.id }}">
               <h5 class="card-title">{{ compare.1.Name }}</h5>
             </a>
-            <h6 class="card-subtitle mb-2 text-body-secondary">{{compare.1.Manufacturer}}</h6>
+            <h6 class="card-subtitle mb-2 text-body-secondary">{{ compare.1.Manufacturer }}</h6>
+
             <ul class="list-group mb-3">
-              <li class="list-group-item {% if compare.1.Power > compare.0.Power %}text-success{% else %}text-danger{% endif %}">Power: {{compare.1.Power}}</li>
-              <li class="list-group-item {% if compare.1.BatterySize > compare.0.BatterySize %}text-success{% else %}text-danger{% endif %}">Battery Capacity: {{compare.1.BatterySize}}</li>
-              <li class="list-group-item {% if compare.1.Year > compare.0.Year %}text-success{% else %}text-danger{% endif %}">Year: {{compare.1.Year}}</li>
-              <li class="list-group-item {% if compare.1.WLTPRange > compare.0.WLTPRange %}text-success{% else %}text-danger{% endif %}">Range: {{compare.1.WLTPRange}}</li>
-              <li class="list-group-item {% if compare.1.Cost < compare.0.Cost %}text-success{% else %}text-danger{% endif %}">Cost: {{compare.1.Cost}}</li>
+
+              <!-- AVG RATING (colored highest/lowest) -->
+              <li class="list-group-item
+                {% if compare.0.avg_rating is not none and compare.1.avg_rating is not none %}
+                  {% if compare.1.avg_rating > compare.0.avg_rating %}
+                    text-success fw-semibold
+                  {% elif compare.1.avg_rating < compare.0.avg_rating %}
+                    text-danger fw-semibold
+                  {% endif %}
+                {% endif %}
+              ">
+                Average Rating:
+                {% if compare.1.avg_rating is not none %}
+                  {{ compare.1.avg_rating }}/10 ({{ compare.1.review_count }} reviews)
+                {% else %}
+                  No reviews yet
+                {% endif %}
+              </li>
+
+              <li class="list-group-item {% if compare.1.Power > compare.0.Power %}text-success{% else %}text-danger{% endif %}">
+                Power: {{ compare.1.Power }}
+              </li>
+              <li class="list-group-item {% if compare.1.BatterySize > compare.0.BatterySize %}text-success{% else %}text-danger{% endif %}">
+                Battery Capacity: {{ compare.1.BatterySize }}
+              </li>
+              <li class="list-group-item {% if compare.1.Year > compare.0.Year %}text-success{% else %}text-danger{% endif %}">
+                Year: {{ compare.1.Year }}
+              </li>
+              <li class="list-group-item {% if compare.1.WLTPRange > compare.0.WLTPRange %}text-success{% else %}text-danger{% endif %}">
+                Range: {{ compare.1.WLTPRange }}
+              </li>
+              <li class="list-group-item {% if compare.1.Cost < compare.0.Cost %}text-success{% else %}text-danger{% endif %}">
+                Cost: {{ compare.1.Cost }}
+              </li>
             </ul>
-            <a href="#" class="card-link delete-link" data-ev-name="{{compare.1.id}}">Delete</a>
+
+            {% if isAuthorized %}
+              <a href="#" class="card-link delete-link" data-ev-name="{{ compare.1.id }}">Delete</a>
+            {% endif %}
           </div>
         </div>
       </div>
+
     </div>
     {% endif %}
+
   </main>
 </div>
+
 {% include 'abstracts/footer.html' %}
